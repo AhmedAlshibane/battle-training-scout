@@ -1,0 +1,23 @@
+name: Battle.training Scout
+on:
+  workflow_dispatch:
+    inputs:
+      bot:
+        description: Public bot name
+        required: true
+        default: house-starter
+permissions:
+  contents: read
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v
+      - name: Publish matchup report to workflow summary
+        env:
+          BOT: ${{ inputs.bot }}
+        run: python3 scout.py -- "$BOT" >> "$GITHUB_STEP_SUMMARY"
